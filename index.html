@@ -13,19 +13,19 @@ body{
   padding:20px;
   text-align:center;
   background:
-    linear-gradient(rgba(0,0,0,0.4),rgba(0,0,0,0.4)),
-    url("IMG-20251112-WA0463.jpg");
+    linear-gradient(rgba(0,0,0,.4),rgba(0,0,0,.4)),
+    url("bg.jpg");
   background-size:cover;
   background-position:center;
 }
 
 .box{
-  background:rgba(255,255,255,0.92);
+  background:rgba(255,255,255,.95);
   padding:20px;
   border-radius:18px;
   max-width:420px;
   margin:auto;
-  box-shadow:0 10px 30px rgba(0,0,0,0.25);
+  box-shadow:0 10px 30px rgba(0,0,0,.25);
 }
 
 button{
@@ -64,7 +64,12 @@ button:hover{background:#ff1a66}
 #tenBtn{transition:transform .3s}
 </style>
 
-<!-- 🔥 FIREBASE CDN (<script type="module">
+<!-- 🔥 FIREBASE CDN -->
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+<script>
+/* <script type="module">
   // Import the functions you need from the SDKs you need
   import { initializeApp } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-app.js";
   import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-analytics.js";
@@ -87,12 +92,7 @@ button:hover{background:#ff1a66}
   // Initialize Firebase
   const app = initializeApp(firebaseConfig);
   const analytics = getAnalytics(app);
-</script>) -->
-<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
-<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
-
-<script>
-/* 🔴 PASTE_FIREBASE_CONFIG_HERE */
+</script>*/
 var firebaseConfig = {
   apiKey: "PASTE",
   authDomain: "PASTE",
@@ -102,9 +102,13 @@ var firebaseConfig = {
   messagingSenderId: "PASTE",
   appId: "PASTE"
 };
-firebase.initializeApp(firebaseConfig);
-var database = firebase.database();
-/* 🔴 END FIREBASE CONFIG */
+
+try{
+  firebase.initializeApp(firebaseConfig);
+  var database = firebase.database();
+}catch(e){
+  console.log("Firebase init skipped");
+}
 </script>
 </head>
 
@@ -114,13 +118,19 @@ var database = firebase.database();
 <script>
 let step=0, mood="", cakeClicks=0, scale=1;
 
-/* 🔥 SAVE RESPONSE FUNCTION */
-function saveResponse(question, answer){
-  database.ref("responses").push({
-    question: question,
-    answer: answer,
-    time: new Date().toLocaleString()
-  });
+/* 🔥 SAFE SAVE FUNCTION (NEVER BREAKS SITE) */
+function saveResponse(q,a){
+  try{
+    if(typeof database!=="undefined"){
+      database.ref("responses").push({
+        question:q,
+        answer:a,
+        time:new Date().toLocaleString()
+      });
+    }
+  }catch(e){
+    console.log("save skipped");
+  }
 }
 
 function loadQuestion(){
@@ -142,9 +152,9 @@ q.innerHTML=`
 else if(step===2){
 q.innerHTML=`
 <h2>Aaj tumhara mood? 😌</h2>
-<button onclick="saveResponse('Q2 Mood','Drama'); answerMood('drama')">Drama mode 😈</button>
-<button onclick="saveResponse('Q2 Mood','Innocent'); answerMood('innocent')">Innocent but dangerous 😇</button>
-<button onclick="saveResponse('Q2 Mood','Birthday'); answerMood('birthday')">Birthday hai 🎂</button>`;
+<button onclick="saveResponse('Q2 Mood','Drama'); mood='drama'; next()">Drama mode 😈</button>
+<button onclick="saveResponse('Q2 Mood','Innocent'); mood='innocent'; next()">Innocent but dangerous 😇</button>
+<button onclick="saveResponse('Q2 Mood','Birthday'); mood='birthday'; next()">Birthday hai 🎂</button>`;
 }
 
 else if(step===3){
@@ -157,9 +167,9 @@ q.innerHTML=`<h2>${t}</h2><button onclick="next()">Next</button>`;
 else if(step===4){
 q.innerHTML=`
 <h2>364 din mujhse gussa kyu? 😒</h2>
-<button onclick="saveResponse('Q3 Gussa Reason','Aadat'); next()">Aadat 😌</button>
-<button onclick="saveResponse('Q3 Gussa Reason','Tum hi tang'); next()">Tum hi tang 🙄</button>
-<button onclick="saveResponse('Q3 Gussa Reason','Birthday'); next()">Birthday hai 🎂</button>`;
+<button onclick="saveResponse('Q3 Reason','Aadat'); next()">Aadat 😌</button>
+<button onclick="saveResponse('Q3 Reason','Tum hi tang'); next()">Tum hi tang 🙄</button>
+<button onclick="saveResponse('Q3 Reason','Birthday'); next()">Birthday hai 🎂</button>`;
 }
 
 else if(step===5){
@@ -175,12 +185,13 @@ else{
 q.innerHTML=`
 <h1>🎉 Happy Birthday SHAZIA 🎂</h1>
 <p>Stay happy always 💖</p>
+
 <div>
 <span class="dance">💃</span>
 <span class="dance">🕺</span>
 </div>
-<hr>
 
+<hr>
 <h2>Rate my efforts & website development 😌</h2>
 <button onclick="growTen()">1 ⭐</button>
 <button onclick="growTen()">3 ⭐</button>
@@ -192,8 +203,7 @@ startConfetti();
 }
 }
 
-function next(){step++;loadQuestion()}
-function answerMood(v){mood=v;step++;loadQuestion()}
+function next(){step++;loadQuestion();}
 
 function moveCake(){
 cakeClicks++;
@@ -202,7 +212,7 @@ if(cakeClicks<3){
 b.style.left=Math.random()*220+"px";
 b.style.top=Math.random()*120+"px";
 }else{
-saveResponse('Q4 Cake','Cake pakad li 🎂');
+saveResponse('Q4 Cake','Caught 🎂');
 step++;loadQuestion();
 }
 }
@@ -219,7 +229,7 @@ document.getElementById("quiz").innerHTML=`
 }
 
 function startConfetti(){
-for(let i=0;i<40;i++){
+for(let i=0;i<35;i++){
 let c=document.createElement("div");
 c.className="confetti";
 c.style.left=Math.random()*100+"vw";
